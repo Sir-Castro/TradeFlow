@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { rfqsTable, companiesTable, quotesTable } from "@workspace/db";
 import { eq, count } from "drizzle-orm";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
 
@@ -34,7 +35,7 @@ router.get("/rfqs", async (_req, res) => {
   return res.json(result);
 });
 
-router.post("/rfqs", async (req, res) => {
+router.post("/rfqs", requireAuth, requireRole("admin", "retailer"), async (req, res) => {
   const { buyerCompanyId, title, description, currency, requiredByDate, items } = req.body;
   if (!buyerCompanyId || !title || !items) return res.status(400).json({ error: "Missing required fields" });
   const [r] = await db.insert(rfqsTable).values({
@@ -57,7 +58,7 @@ router.get("/rfqs/:id", async (req, res) => {
   return res.json(await enrichRfq(r));
 });
 
-router.patch("/rfqs/:id", async (req, res) => {
+router.patch("/rfqs/:id", requireAuth, requireRole("admin", "supplier", "retailer"), async (req, res) => {
   const id = parseInt(req.params.id);
   const { status, description } = req.body;
   const updateData: Record<string, unknown> = {};

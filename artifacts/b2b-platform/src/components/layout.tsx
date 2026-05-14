@@ -17,11 +17,27 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { NAV_ITEMS, ROLE_LABELS, ROLE_COLORS, type UserRole, type NavItem } from "@/lib/permissions";
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  FileText,
+  FileSearch,
+  FileSpreadsheet,
+  Truck,
+  MessageSquare,
+  Users,
+  Settings,
+};
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: clearAuth } = useAuth();
   const [location, setLocation] = useLocation();
   const logoutMutation = useLogout();
+
+  const role = user?.role as UserRole | undefined;
 
   const handleLogout = async () => {
     try {
@@ -34,35 +50,32 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/products", label: "Products", icon: Package },
-    { href: "/orders", label: "Orders", icon: ShoppingCart },
-    { href: "/rfqs", label: "RFQs", icon: FileSearch },
-    { href: "/quotes", label: "Quotes", icon: FileText },
-    { href: "/invoices", label: "Invoices", icon: FileSpreadsheet },
-    { href: "/shipments", label: "Shipments", icon: Truck },
-    { href: "/messages", label: "Messages", icon: MessageSquare },
-    { href: "/suppliers", label: "Suppliers", icon: Users },
-    { href: "/settings", label: "Settings", icon: Settings },
-  ];
+  const visibleNavItems: NavItem[] = NAV_ITEMS.filter(
+    (item) => role && item.allowedRoles.includes(role)
+  );
 
   const NavLinks = () => (
     <>
-      <div className="px-3 py-4">
-        <h2 className="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-          TradeFlow
-        </h2>
-        <div className="space-y-1">
-          {navItems.map((item) => {
-            const isActive = location.startsWith(item.href);
+      <div className="px-3 py-4 flex-1 overflow-y-auto">
+        <div className="flex items-center gap-2 px-4 mb-4">
+          <span className="font-bold text-base tracking-tight">TradeFlow</span>
+          {role && (
+            <span className={`hidden sm:inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ROLE_COLORS[role]}`}>
+              {ROLE_LABELS[role]}
+            </span>
+          )}
+        </div>
+        <div className="space-y-0.5">
+          {visibleNavItems.map((item) => {
+            const Icon = ICON_MAP[item.iconName];
+            const isActive = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
             return (
               <Link key={item.href} href={item.href}>
                 <Button
                   variant={isActive ? "secondary" : "ghost"}
                   className="w-full justify-start text-sm"
                 >
-                  <item.icon className="mr-2 h-4 w-4" />
+                  {Icon && <Icon className="mr-2 h-4 w-4" />}
                   {item.label}
                 </Button>
               </Link>
@@ -70,17 +83,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </div>
-      <div className="mt-auto p-4 border-t border-border">
-        <div className="flex items-center gap-3 px-2 mb-4">
-          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary">
+      <div className="p-4 border-t border-border">
+        <div className="flex items-center gap-3 px-2 mb-3">
+          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary text-sm flex-shrink-0">
             {user?.firstName?.[0]}
             {user?.lastName?.[0]}
           </div>
-          <div className="overflow-hidden">
+          <div className="overflow-hidden min-w-0">
             <p className="text-sm font-medium truncate">
               {user?.firstName} {user?.lastName}
             </p>
-            <p className="text-xs text-muted-foreground truncate">{user?.role}</p>
+            <p className="text-xs text-muted-foreground truncate">
+              {role ? ROLE_LABELS[role] : user?.role}
+            </p>
           </div>
         </div>
         <Button
@@ -99,7 +114,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       <Sheet>
         <header className="md:hidden sticky top-0 z-40 border-b border-border bg-card px-4 py-3 flex items-center justify-between">
-          <h1 className="font-bold text-lg">TradeFlow</h1>
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-lg">TradeFlow</span>
+            {role && (
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ROLE_COLORS[role]}`}>
+                {ROLE_LABELS[role]}
+              </span>
+            )}
+          </div>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
               <Menu className="h-5 w-5" />

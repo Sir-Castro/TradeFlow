@@ -4,8 +4,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { AppLayout } from "@/components/layout";
+import { canAccess, type UserRole } from "@/lib/permissions";
 
 import NotFound from "@/pages/not-found";
+import Unauthorized from "@/pages/unauthorized";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import Dashboard from "@/pages/dashboard";
@@ -29,11 +31,22 @@ import Settings from "@/pages/settings";
 
 const queryClient = new QueryClient();
 
-function ProtectedRoute({ component: Component, ...rest }: any) {
+interface ProtectedRouteProps {
+  component: React.ComponentType<any>;
+  path: string;
+  [key: string]: any;
+}
+
+function ProtectedRoute({ component: Component, path, ...rest }: ProtectedRouteProps) {
   const { user } = useAuth();
-  
+
   if (!user) {
     return <Redirect to="/login" />;
+  }
+
+  const role = user.role as UserRole;
+  if (!canAccess(role, path)) {
+    return <Unauthorized />;
   }
 
   return (
@@ -53,34 +66,71 @@ function Router() {
       </Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
-      
-      <Route path="/dashboard"><ProtectedRoute component={Dashboard} /></Route>
-      
-      <Route path="/products"><ProtectedRoute component={ProductsList} /></Route>
-      <Route path="/products/:id"><ProtectedRoute component={ProductDetail} /></Route>
-      
-      <Route path="/orders"><ProtectedRoute component={OrdersList} /></Route>
-      <Route path="/orders/:id"><ProtectedRoute component={OrderDetail} /></Route>
-      
-      <Route path="/rfqs/new"><ProtectedRoute component={NewRfq} /></Route>
-      <Route path="/rfqs"><ProtectedRoute component={RfqsList} /></Route>
-      <Route path="/rfqs/:id"><ProtectedRoute component={RfqDetail} /></Route>
+      <Route path="/unauthorized" component={Unauthorized} />
 
-      <Route path="/quotes"><ProtectedRoute component={QuotesList} /></Route>
-      <Route path="/quotes/:id"><ProtectedRoute component={QuoteDetail} /></Route>
+      <Route path="/dashboard">
+        <ProtectedRoute path="/dashboard" component={Dashboard} />
+      </Route>
 
-      <Route path="/invoices"><ProtectedRoute component={InvoicesList} /></Route>
-      <Route path="/invoices/:id"><ProtectedRoute component={InvoiceDetail} /></Route>
+      <Route path="/products">
+        <ProtectedRoute path="/products" component={ProductsList} />
+      </Route>
+      <Route path="/products/:id">
+        <ProtectedRoute path="/products" component={ProductDetail} />
+      </Route>
 
-      <Route path="/shipments"><ProtectedRoute component={ShipmentsList} /></Route>
-      <Route path="/shipments/:id"><ProtectedRoute component={ShipmentDetail} /></Route>
+      <Route path="/orders">
+        <ProtectedRoute path="/orders" component={OrdersList} />
+      </Route>
+      <Route path="/orders/:id">
+        <ProtectedRoute path="/orders" component={OrderDetail} />
+      </Route>
 
-      <Route path="/messages"><ProtectedRoute component={MessagesList} /></Route>
+      <Route path="/rfqs/new">
+        <ProtectedRoute path="/rfqs/new" component={NewRfq} />
+      </Route>
+      <Route path="/rfqs">
+        <ProtectedRoute path="/rfqs" component={RfqsList} />
+      </Route>
+      <Route path="/rfqs/:id">
+        <ProtectedRoute path="/rfqs" component={RfqDetail} />
+      </Route>
 
-      <Route path="/suppliers"><ProtectedRoute component={SuppliersList} /></Route>
-      <Route path="/suppliers/:id"><ProtectedRoute component={SupplierDetail} /></Route>
+      <Route path="/quotes">
+        <ProtectedRoute path="/quotes" component={QuotesList} />
+      </Route>
+      <Route path="/quotes/:id">
+        <ProtectedRoute path="/quotes" component={QuoteDetail} />
+      </Route>
 
-      <Route path="/settings"><ProtectedRoute component={Settings} /></Route>
+      <Route path="/invoices">
+        <ProtectedRoute path="/invoices" component={InvoicesList} />
+      </Route>
+      <Route path="/invoices/:id">
+        <ProtectedRoute path="/invoices" component={InvoiceDetail} />
+      </Route>
+
+      <Route path="/shipments">
+        <ProtectedRoute path="/shipments" component={ShipmentsList} />
+      </Route>
+      <Route path="/shipments/:id">
+        <ProtectedRoute path="/shipments" component={ShipmentDetail} />
+      </Route>
+
+      <Route path="/messages">
+        <ProtectedRoute path="/messages" component={MessagesList} />
+      </Route>
+
+      <Route path="/suppliers">
+        <ProtectedRoute path="/suppliers" component={SuppliersList} />
+      </Route>
+      <Route path="/suppliers/:id">
+        <ProtectedRoute path="/suppliers" component={SupplierDetail} />
+      </Route>
+
+      <Route path="/settings">
+        <ProtectedRoute path="/settings" component={Settings} />
+      </Route>
 
       <Route component={NotFound} />
     </Switch>

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { shipmentsTable, ordersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
 
@@ -35,7 +36,7 @@ router.get("/shipments", async (req, res) => {
   return res.json(result);
 });
 
-router.post("/shipments", async (req, res) => {
+router.post("/shipments", requireAuth, requireRole("admin", "logistics", "supplier"), async (req, res) => {
   const { orderId, trackingNumber, carrier, origin, destination, estimatedDelivery } = req.body;
   if (!orderId || !trackingNumber || !carrier) return res.status(400).json({ error: "Missing required fields" });
   const [s] = await db.insert(shipmentsTable).values({
@@ -58,7 +59,7 @@ router.get("/shipments/:id", async (req, res) => {
   return res.json(await enrichShipment(s));
 });
 
-router.patch("/shipments/:id", async (req, res) => {
+router.patch("/shipments/:id", requireAuth, requireRole("admin", "logistics"), async (req, res) => {
   const id = parseInt(req.params.id);
   const { status, estimatedDelivery, deliveredAt, events } = req.body;
   const updateData: Record<string, unknown> = {};

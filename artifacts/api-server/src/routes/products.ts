@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { productsTable, categoriesTable, companiesTable } from "@workspace/db";
-import { eq, and, gte, lte, ilike } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
 
@@ -46,7 +47,7 @@ router.get("/products", async (req, res) => {
   return res.json(result);
 });
 
-router.post("/products", async (req, res) => {
+router.post("/products", requireAuth, requireRole("admin", "supplier"), async (req, res) => {
   const { name, description, sku, categoryId, supplierId, basePrice, currency, moq, stockQty, imageUrl, priceTiers, unit, weight } = req.body;
   if (!name || !supplierId || basePrice === undefined || !moq) return res.status(400).json({ error: "Missing required fields" });
   const [p] = await db.insert(productsTable).values({ name, description, sku, categoryId, supplierId, basePrice: String(basePrice), currency: currency || "USD", moq, stockQty: stockQty || 0, imageUrl, priceTiers: priceTiers || [], unit, weight: weight ? String(weight) : null }).returning();
@@ -60,7 +61,7 @@ router.get("/products/:id", async (req, res) => {
   return res.json(await enrichProduct(p));
 });
 
-router.patch("/products/:id", async (req, res) => {
+router.patch("/products/:id", requireAuth, requireRole("admin", "supplier"), async (req, res) => {
   const id = parseInt(req.params.id);
   const { name, description, basePrice, moq, stockQty, imageUrl, priceTiers, isActive } = req.body;
   const updateData: Record<string, unknown> = {};
@@ -77,7 +78,7 @@ router.patch("/products/:id", async (req, res) => {
   return res.json(await enrichProduct(p));
 });
 
-router.delete("/products/:id", async (req, res) => {
+router.delete("/products/:id", requireAuth, requireRole("admin", "supplier"), async (req, res) => {
   const id = parseInt(req.params.id);
   await db.update(productsTable).set({ isActive: false }).where(eq(productsTable.id, id));
   return res.json({ success: true, message: "Product deleted" });

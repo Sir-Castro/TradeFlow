@@ -2,10 +2,11 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { ordersTable, companiesTable, rfqsTable, invoicesTable, shipmentsTable, productsTable } from "@workspace/db";
 import { eq, count, sum, desc } from "drizzle-orm";
+import { requireAuth } from "../middleware/auth";
 
 const router = Router();
 
-router.get("/analytics/dashboard", async (_req, res) => {
+router.get("/analytics/dashboard", requireAuth, async (_req, res) => {
   const [{ totalOrders }] = await db.select({ totalOrders: count() }).from(ordersTable);
   const [{ totalRevenue }] = await db.select({ totalRevenue: sum(ordersTable.totalAmount) }).from(ordersTable);
   const [{ activeSuppliers }] = await db.select({ activeSuppliers: count() }).from(companiesTable).where(eq(companiesTable.type, "supplier"));
@@ -32,7 +33,7 @@ router.get("/analytics/dashboard", async (_req, res) => {
   });
 });
 
-router.get("/analytics/orders", async (req, res) => {
+router.get("/analytics/orders", requireAuth, async (req, res) => {
   const period = req.query.period || "month";
   const [{ totalOrders }] = await db.select({ totalOrders: count() }).from(ordersTable);
   const [{ totalRevenue }] = await db.select({ totalRevenue: sum(ordersTable.totalAmount) }).from(ordersTable);
@@ -55,7 +56,7 @@ router.get("/analytics/orders", async (req, res) => {
   });
 });
 
-router.get("/analytics/top-products", async (req, res) => {
+router.get("/analytics/top-products", requireAuth, async (req, res) => {
   const limit = parseInt(String(req.query.limit || "5"));
   const products = await db.select().from(productsTable).where(eq(productsTable.isActive, true)).limit(limit);
   const result = products.map((p, i) => ({
@@ -68,7 +69,7 @@ router.get("/analytics/top-products", async (req, res) => {
   return res.json(result);
 });
 
-router.get("/analytics/top-suppliers", async (_req, res) => {
+router.get("/analytics/top-suppliers", requireAuth, async (_req, res) => {
   const suppliers = await db.select().from(companiesTable).where(eq(companiesTable.type, "supplier")).limit(5);
   const result = suppliers.map((s, i) => ({
     supplierId: s.id,
@@ -81,7 +82,7 @@ router.get("/analytics/top-suppliers", async (_req, res) => {
   return res.json(result);
 });
 
-router.get("/analytics/revenue", async (req, res) => {
+router.get("/analytics/revenue", requireAuth, async (req, res) => {
   const [{ total }] = await db.select({ total: sum(ordersTable.totalAmount) }).from(ordersTable);
   const totalRevenue = parseFloat(String(total || "0"));
   const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
@@ -93,7 +94,7 @@ router.get("/analytics/revenue", async (req, res) => {
   return res.json(result);
 });
 
-router.get("/analytics/activity", async (_req, res) => {
+router.get("/analytics/activity", requireAuth, async (_req, res) => {
   const orders = await db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt)).limit(3);
   const rfqs = await db.select().from(rfqsTable).orderBy(desc(rfqsTable.createdAt)).limit(2);
 
