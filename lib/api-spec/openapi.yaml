@@ -3,20 +3,46 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Wholesale B2B E-commerce Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: companies
+    description: Company/organization management
+  - name: products
+    description: Product catalog management
+  - name: categories
+    description: Product categories
+  - name: orders
+    description: Order management
+  - name: rfq
+    description: Request for Quotation
+  - name: quotes
+    description: Quote management
+  - name: invoices
+    description: Invoice management
+  - name: shipments
+    description: Shipment tracking
+  - name: messages
+    description: Messaging
+  - name: analytics
+    description: Analytics and reporting
+  - name: suppliers
+    description: Supplier management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +50,966 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ---- AUTH ----
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ---- USERS ----
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: companyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ---- COMPANIES ----
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: List companies
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: verified
+          in: query
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: Companies list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+    post:
+      operationId: createCompany
+      tags: [companies]
+      summary: Create company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "201":
+          description: Created company
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  /companies/{id}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Get company by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+    patch:
+      operationId: updateCompany
+      tags: [companies]
+      summary: Update company
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyUpdate"
+      responses:
+        "200":
+          description: Updated company
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  /companies/{id}/verify:
+    post:
+      operationId: verifyCompany
+      tags: [companies]
+      summary: Verify company (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  # ---- CATEGORIES ----
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List product categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # ---- PRODUCTS ----
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: supplierId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: minPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: maxPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: inStock
+          in: query
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ---- ORDERS ----
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: buyerCompanyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: supplierCompanyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrder
+      tags: [orders]
+      summary: Update order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ---- RFQ ----
+  /rfqs:
+    get:
+      operationId: listRfqs
+      tags: [rfq]
+      summary: List RFQs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: buyerCompanyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: RFQs list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Rfq"
+    post:
+      operationId: createRfq
+      tags: [rfq]
+      summary: Create RFQ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RfqInput"
+      responses:
+        "201":
+          description: Created RFQ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rfq"
+
+  /rfqs/{id}:
+    get:
+      operationId: getRfq
+      tags: [rfq]
+      summary: Get RFQ by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: RFQ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rfq"
+    patch:
+      operationId: updateRfq
+      tags: [rfq]
+      summary: Update RFQ
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RfqUpdate"
+      responses:
+        "200":
+          description: Updated RFQ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rfq"
+
+  # ---- QUOTES ----
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List quotes
+      parameters:
+        - name: rfqId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Quotes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+    post:
+      operationId: createQuote
+      tags: [quotes]
+      summary: Create quote (supplier responds to RFQ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteInput"
+      responses:
+        "201":
+          description: Created quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get quote by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+    patch:
+      operationId: updateQuote
+      tags: [quotes]
+      summary: Accept or reject quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteUpdate"
+      responses:
+        "200":
+          description: Updated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  # ---- INVOICES ----
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: companyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Invoices list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Create invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "201":
+          description: Created invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get invoice by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Update invoice status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceUpdate"
+      responses:
+        "200":
+          description: Updated invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  # ---- SHIPMENTS ----
+  /shipments:
+    get:
+      operationId: listShipments
+      tags: [shipments]
+      summary: List shipments
+      parameters:
+        - name: orderId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Shipments list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shipment"
+    post:
+      operationId: createShipment
+      tags: [shipments]
+      summary: Create shipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentInput"
+      responses:
+        "201":
+          description: Created shipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+
+  /shipments/{id}:
+    get:
+      operationId: getShipment
+      tags: [shipments]
+      summary: Get shipment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Shipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+    patch:
+      operationId: updateShipment
+      tags: [shipments]
+      summary: Update shipment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentUpdate"
+      responses:
+        "200":
+          description: Updated shipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+
+  # ---- MESSAGES ----
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages for a conversation
+      parameters:
+        - name: orderId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: rfqId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: recipientId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Messages list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Send message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ---- ANALYTICS (wow endpoints) ----
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/orders:
+    get:
+      operationId: getOrderAnalytics
+      tags: [analytics]
+      summary: Get order analytics breakdown
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month, quarter, year]
+      responses:
+        "200":
+          description: Order analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderAnalytics"
+
+  /analytics/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [analytics]
+      summary: Get top selling products
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProduct"
+
+  /analytics/top-suppliers:
+    get:
+      operationId: getTopSuppliers
+      tags: [analytics]
+      summary: Get top suppliers by revenue
+      responses:
+        "200":
+          description: Top suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopSupplier"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueTimeline
+      tags: [analytics]
+      summary: Get revenue over time for chart
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month, quarter, year]
+      responses:
+        "200":
+          description: Revenue timeline
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  /analytics/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [analytics]
+      summary: Get recent platform activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +1020,890 @@ components:
       required:
         - status
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    # ---- AUTH SCHEMAS ----
+    RegisterInput:
+      type: object
+      required: [email, password, firstName, lastName, role]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [supplier, retailer, admin, logistics]
+        companyName:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # ---- USER SCHEMAS ----
+    User:
+      type: object
+      required: [id, email, firstName, lastName, role, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [supplier, retailer, admin, logistics]
+        companyId:
+          type: ["integer", "null"]
+        companyName:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    UserUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    # ---- COMPANY SCHEMAS ----
+    Company:
+      type: object
+      required: [id, name, type, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [supplier, retailer, distributor, manufacturer, logistics]
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        logoUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        trustScore:
+          type: ["number", "null"]
+        taxId:
+          type: ["string", "null"]
+        creditLimit:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    CompanyInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [supplier, retailer, distributor, manufacturer, logistics]
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        logoUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+
+    CompanyUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        logoUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+        creditLimit:
+          type: ["number", "null"]
+
+    # ---- CATEGORY SCHEMAS ----
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        iconName:
+          type: ["string", "null"]
+        productCount:
+          type: ["integer", "null"]
+
+    CategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        iconName:
+          type: ["string", "null"]
+
+    # ---- PRODUCT SCHEMAS ----
+    PriceTier:
+      type: object
+      required: [minQty, price]
+      properties:
+        minQty:
+          type: integer
+        price:
+          type: number
+
+    Product:
+      type: object
+      required: [id, name, supplierId, basePrice, moq, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        sku:
+          type: ["string", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        categoryName:
+          type: ["string", "null"]
+        supplierId:
+          type: integer
+        supplierName:
+          type: ["string", "null"]
+        basePrice:
+          type: number
+        currency:
+          type: string
+        moq:
+          type: integer
+        stockQty:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        priceTiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceTier"
+        unit:
+          type: ["string", "null"]
+        weight:
+          type: ["number", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    ProductInput:
+      type: object
+      required: [name, supplierId, basePrice, moq]
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        sku:
+          type: ["string", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        supplierId:
+          type: integer
+        basePrice:
+          type: number
+        currency:
+          type: string
+        moq:
+          type: integer
+        stockQty:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        priceTiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceTier"
+        unit:
+          type: ["string", "null"]
+        weight:
+          type: ["number", "null"]
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        basePrice:
+          type: number
+        moq:
+          type: integer
+        stockQty:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        priceTiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceTier"
+        isActive:
+          type: boolean
+
+    # ---- ORDER SCHEMAS ----
+    OrderItem:
+      type: object
+      required: [productId, productName, quantity, unitPrice, totalPrice]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        totalPrice:
+          type: number
+
+    Order:
+      type: object
+      required: [id, orderNumber, buyerCompanyId, status, totalAmount, currency, createdAt]
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        buyerCompanyId:
+          type: integer
+        buyerCompanyName:
+          type: ["string", "null"]
+        supplierCompanyId:
+          type: ["integer", "null"]
+        supplierCompanyName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, confirmed, processing, shipped, delivered, cancelled]
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentTerms:
+          type: ["string", "null"]
+        paymentStatus:
+          type: ["string", "null"]
+        shippingAddress:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        createdAt:
+          type: string
+          format: date-time
+        deliveryDate:
+          type: ["string", "null"]
+
+    OrderInput:
+      type: object
+      required: [buyerCompanyId, items, currency]
+      properties:
+        buyerCompanyId:
+          type: integer
+        supplierCompanyId:
+          type: ["integer", "null"]
+        currency:
+          type: string
+        paymentTerms:
+          type: ["string", "null"]
+        shippingAddress:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        deliveryDate:
+          type: ["string", "null"]
+
+    OrderUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, processing, shipped, delivered, cancelled]
+        paymentStatus:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        deliveryDate:
+          type: ["string", "null"]
+
+    # ---- RFQ SCHEMAS ----
+    RfqItem:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: ["string", "null"]
+        quantity:
+          type: integer
+        targetPrice:
+          type: ["number", "null"]
+
+    Rfq:
+      type: object
+      required: [id, rfqNumber, buyerCompanyId, status, createdAt]
+      properties:
+        id:
+          type: integer
+        rfqNumber:
+          type: string
+        buyerCompanyId:
+          type: integer
+        buyerCompanyName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [open, quoted, negotiating, accepted, closed]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        requiredByDate:
+          type: ["string", "null"]
+        currency:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RfqItem"
+        quotesCount:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    RfqInput:
+      type: object
+      required: [buyerCompanyId, title, items, currency]
+      properties:
+        buyerCompanyId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        currency:
+          type: string
+        requiredByDate:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RfqItem"
+
+    RfqUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, quoted, negotiating, accepted, closed]
+        description:
+          type: ["string", "null"]
+
+    # ---- QUOTE SCHEMAS ----
+    QuoteItem:
+      type: object
+      required: [productId, quantity, unitPrice, totalPrice]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: ["string", "null"]
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        totalPrice:
+          type: number
+
+    Quote:
+      type: object
+      required: [id, rfqId, supplierCompanyId, status, totalAmount, currency, validUntil, createdAt]
+      properties:
+        id:
+          type: integer
+        rfqId:
+          type: integer
+        supplierCompanyId:
+          type: integer
+        supplierCompanyName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, accepted, rejected, expired]
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentTerms:
+          type: ["string", "null"]
+        deliveryDays:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        validUntil:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteItem"
+        createdAt:
+          type: string
+          format: date-time
+
+    QuoteInput:
+      type: object
+      required: [rfqId, supplierCompanyId, items, currency, validUntil]
+      properties:
+        rfqId:
+          type: integer
+        supplierCompanyId:
+          type: integer
+        currency:
+          type: string
+        paymentTerms:
+          type: ["string", "null"]
+        deliveryDays:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        validUntil:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteItem"
+
+    QuoteUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, accepted, rejected, expired]
+        notes:
+          type: ["string", "null"]
+
+    # ---- INVOICE SCHEMAS ----
+    Invoice:
+      type: object
+      required: [id, invoiceNumber, orderId, issuedByCompanyId, amount, currency, status, dueDate, createdAt]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        orderId:
+          type: integer
+        orderNumber:
+          type: ["string", "null"]
+        issuedByCompanyId:
+          type: integer
+        issuedByCompanyName:
+          type: ["string", "null"]
+        billedToCompanyId:
+          type: ["integer", "null"]
+        billedToCompanyName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        taxAmount:
+          type: ["number", "null"]
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        paymentTerms:
+          type: ["string", "null"]
+        dueDate:
+          type: string
+          format: date-time
+        paidAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    InvoiceInput:
+      type: object
+      required: [orderId, issuedByCompanyId, amount, currency, dueDate]
+      properties:
+        orderId:
+          type: integer
+        issuedByCompanyId:
+          type: integer
+        billedToCompanyId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        taxAmount:
+          type: ["number", "null"]
+        currency:
+          type: string
+        paymentTerms:
+          type: ["string", "null"]
+        dueDate:
+          type: string
+          format: date-time
+        notes:
+          type: ["string", "null"]
+
+    InvoiceUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        paidAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ---- SHIPMENT SCHEMAS ----
+    ShipmentEvent:
+      type: object
+      required: [timestamp, location, status]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        location:
+          type: string
+        status:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    Shipment:
+      type: object
+      required: [id, orderId, trackingNumber, carrier, status, createdAt]
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        orderNumber:
+          type: ["string", "null"]
+        trackingNumber:
+          type: string
+        carrier:
+          type: string
+        status:
+          type: string
+          enum: [preparing, in_transit, out_for_delivery, delivered, failed]
+        origin:
+          type: ["string", "null"]
+        destination:
+          type: ["string", "null"]
+        estimatedDelivery:
+          type: ["string", "null"]
+        deliveredAt:
+          type: ["string", "null"]
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShipmentEvent"
+        createdAt:
+          type: string
+          format: date-time
+
+    ShipmentInput:
+      type: object
+      required: [orderId, trackingNumber, carrier]
+      properties:
+        orderId:
+          type: integer
+        trackingNumber:
+          type: string
+        carrier:
+          type: string
+        origin:
+          type: ["string", "null"]
+        destination:
+          type: ["string", "null"]
+        estimatedDelivery:
+          type: ["string", "null"]
+
+    ShipmentUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [preparing, in_transit, out_for_delivery, delivered, failed]
+        estimatedDelivery:
+          type: ["string", "null"]
+        deliveredAt:
+          type: ["string", "null"]
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShipmentEvent"
+
+    # ---- MESSAGE SCHEMAS ----
+    Message:
+      type: object
+      required: [id, senderId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: ["string", "null"]
+        senderAvatarUrl:
+          type: ["string", "null"]
+        recipientId:
+          type: ["integer", "null"]
+        orderId:
+          type: ["integer", "null"]
+        rfqId:
+          type: ["integer", "null"]
+        content:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    MessageInput:
+      type: object
+      required: [senderId, content]
+      properties:
+        senderId:
+          type: integer
+        recipientId:
+          type: ["integer", "null"]
+        orderId:
+          type: ["integer", "null"]
+        rfqId:
+          type: ["integer", "null"]
+        content:
+          type: string
+
+    # ---- ANALYTICS SCHEMAS ----
+    DashboardStats:
+      type: object
+      required: [totalOrders, totalRevenue, activeSuppliers, pendingRfqs, ordersThisMonth, revenueThisMonth, pendingInvoices, activeShipments]
+      properties:
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        activeSuppliers:
+          type: integer
+        pendingRfqs:
+          type: integer
+        ordersThisMonth:
+          type: integer
+        revenueThisMonth:
+          type: number
+        pendingInvoices:
+          type: integer
+        activeShipments:
+          type: integer
+        ordersByStatus:
+          type: array
+          items:
+            type: object
+            required: [status, count]
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+
+    OrderAnalytics:
+      type: object
+      required: [period, totalOrders, totalRevenue, averageOrderValue]
+      properties:
+        period:
+          type: string
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        averageOrderValue:
+          type: number
+        ordersByMonth:
+          type: array
+          items:
+            type: object
+            required: [label, count, revenue]
+            properties:
+              label:
+                type: string
+              count:
+                type: integer
+              revenue:
+                type: number
+
+    TopProduct:
+      type: object
+      required: [productId, productName, totalSold, totalRevenue]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        totalSold:
+          type: integer
+        totalRevenue:
+          type: number
+        imageUrl:
+          type: ["string", "null"]
+
+    TopSupplier:
+      type: object
+      required: [supplierId, supplierName, totalOrders, totalRevenue]
+      properties:
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        trustScore:
+          type: ["number", "null"]
+        logoUrl:
+          type: ["string", "null"]
+
+    RevenuePoint:
+      type: object
+      required: [label, revenue, orders]
+      properties:
+        label:
+          type: string
+        revenue:
+          type: number
+        orders:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [order_created, order_confirmed, rfq_submitted, quote_received, invoice_sent, shipment_update, company_verified]
+        description:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        entityType:
+          type: ["string", "null"]
+        actorName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
